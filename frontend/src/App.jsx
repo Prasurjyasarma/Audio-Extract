@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 
 const STEM_META = {
   vocals: { label: "Vocals", color: "#ec4899" },
-  drums: { label: "Drums", color: "#f97316" },
-  bass: { label: "Bass", color: "#3b82f6" },
-  other: { label: "Other", color: "#10b981" },
+  drums: { label: "Drums", color: "#f59e0b" },
+  bass: { label: "Bass", color: "#06b6d4" },
+  other: { label: "Other", color: "#84cc16" },
 };
 
 function formatTime(sec) {
@@ -46,7 +46,7 @@ export default function App() {
     other: false,
   });
 
-  // Web Audio refs
+  // Web Audio & Video refs
   const ctxRef = useRef(null);
   const buffersRef = useRef({});
   const sourcesRef = useRef({});
@@ -54,8 +54,8 @@ export default function App() {
   const startTimeRef = useRef(0);
   const offsetRef = useRef(0);
   const rafRef = useRef(null);
+  const videoRef = useRef(null);
 
-  // Cleanup audio on unmount
   useEffect(() => {
     return () => {
       stopPlayback();
@@ -65,7 +65,6 @@ export default function App() {
     };
   }, []);
 
-  // Poll job status while processing
   useEffect(() => {
     if (!job || job.status === "completed" || job.status === "failed") return;
 
@@ -83,7 +82,6 @@ export default function App() {
     return () => clearInterval(timer);
   }, [job?.job_id, job?.status]);
 
-  // Load decoded audio buffers when job completes
   useEffect(() => {
     if (job?.status !== "completed" || !job.stems) return;
 
@@ -135,7 +133,6 @@ export default function App() {
     };
   }, [job?.status, job?.job_id]);
 
-  // Update GainNodes whenever volume, mute, or solo changes
   useEffect(() => {
     const anySolo = Object.values(soloed).some(Boolean);
     Object.keys(gainsRef.current).forEach((name) => {
@@ -160,6 +157,9 @@ export default function App() {
     });
     sourcesRef.current = {};
     gainsRef.current = {};
+    if (videoRef.current) {
+      videoRef.current.pause();
+    }
     setIsPlaying(false);
   }
 
@@ -193,6 +193,11 @@ export default function App() {
       gainsRef.current[name] = gain;
     });
 
+    if (videoRef.current) {
+      videoRef.current.currentTime = fromOffset;
+      videoRef.current.play().catch(() => {});
+    }
+
     setIsPlaying(true);
 
     const tick = () => {
@@ -223,6 +228,9 @@ export default function App() {
     const newTime = parseFloat(e.target.value);
     offsetRef.current = newTime;
     setCurrentTime(newTime);
+    if (videoRef.current) {
+      videoRef.current.currentTime = newTime;
+    }
     if (isPlaying) {
       startPlayback(newTime);
     }
@@ -257,64 +265,94 @@ export default function App() {
     }
   }
 
+  const anySolo = Object.values(soloed).some(Boolean);
+
   return (
-    <div className="container">
-      <header>
-        <h1>StemSplit</h1>
-        <p>Paste a YouTube link to separate Vocals, Drums, Bass, and Other.</p>
+    <main className="app-shell">
+      <header className="hero-header">
+        <div>
+          <div className="brand-kicker">
+            <span className="brand-led" aria-hidden="true" />
+            4-Track Analog Rack // Demucs HT
+          </div>
+          <h1 className="hero-title">
+            STEM<span>SPLIT</span>
+          </h1>
+          <p className="hero-subtitle">
+            Drop a YouTube link. Tear the mix into Vocals, Drums, Bass &amp; Other.
+          </p>
+        </div>
+        <div className="spec-badge">44.1kHz // WAV // 4-CH</div>
       </header>
 
       <form className="url-form" onSubmit={handleSubmit}>
         <input
           type="url"
+          className="url-input"
+          aria-label="YouTube URL"
           placeholder="https://www.youtube.com/watch?v=..."
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           required
         />
-        <button type="submit" disabled={submitting}>
-          {submitting ? "Starting..." : "Extract Stems"}
+        <button className="btn-primary" type="submit" disabled={submitting}>
+          {submitting ? "Routing..." : "Split Track"}
         </button>
       </form>
 
       {error && (
-        <div className="status-card">
-          <span className="status-badge failed">Error</span>
+        <section className="rack-card status-card" role="alert">
+          <div className="status-top">
+            <span className="status-pill failed">Signal Error</span>
+          </div>
           <p className="error-text">{error}</p>
-        </div>
+        </section>
       )}
 
       {job && job.status !== "completed" && (
-        <div className="status-card">
-          <span className={`status-badge ${job.status}`}>{job.status}</span>
-          <p>{job.message}</p>
+        <section className="rack-card status-card" aria-live="polite">
+          <div className="status-top">
+            <span className={`status-pill ${job.status}`}>{job.status}</span>
+          </div>
+          <p className="status-message">{job.message}</p>
           {job.error && <p className="error-text">{job.error}</p>}
-        </div>
+        </section>
       )}
 
       {job?.status === "completed" && (
-        <div className="mixer-card">
+        <section className="rack-card mixer-card" aria-label="4-Channel Stem Mixer">
           <div className="track-header">
-            {job.thumbnail && (
-              <img
-                className="track-thumb"
-                src={job.thumbnail}
-                alt={job.title || "Track thumbnail"}
-              />
-            )}
-            <div>
-              <div className="track-title">{job.title || "Separated Track"}</div>
-              <div className="track-meta">
-                {loadingAudio
-                  ? "Loading stems into mixer..."
-                  : `${Object.keys(job.stems).length} stems ready`}
+            <div className="track-info-wrap">
+              {job.thumbnail && (
+                <img
+                  className="track-thumb"
+                  src={job.thumbnail}
+                  alt={job.title || "Track thumbnail"}
+                />
+              )}
+              <div>
+                <h2 className="track-title">{job.title || "Separated Track"}</h2>
+                <div className="track-meta">
+                  {loadingAudio
+                    ? "Decoding 4-channel buffers..."
+                    : `${Object.keys(job.stems).length} stems armed // ready`}
+                </div>
               </div>
+            </div>
+
+            <div className={`vu-meter ${isPlaying ? "playing" : ""}`} aria-hidden="true">
+              <span className="vu-bar" />
+              <span className="vu-bar" />
+              <span className="vu-bar" />
+              <span className="vu-bar" />
+              <span className="vu-bar" />
             </div>
           </div>
 
           <div className="transport">
             <button
-              className="play-btn"
+              type="button"
+              className="btn-primary play-btn"
               onClick={togglePlay}
               disabled={!audioReady}
             >
@@ -322,29 +360,53 @@ export default function App() {
             </button>
             <input
               type="range"
-              className="seek-bar"
+              aria-label="Track seek"
+              aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+              className="studio-slider"
               min={0}
               max={duration || 1}
               step={0.05}
               value={currentTime}
               onChange={handleSeek}
               disabled={!audioReady}
+              style={{
+                "--attr-min": 0,
+                "--attr-max": duration || 1,
+                "--control-value": currentTime,
+              }}
             />
             <span className="time-display">
               {formatTime(currentTime)} / {formatTime(duration)}
             </span>
           </div>
 
+          {job.video && (
+            <div className="video-stage">
+              <video
+                ref={videoRef}
+                className="video-player"
+                src={job.video}
+                muted
+                playsInline
+                preload="auto"
+              />
+            </div>
+          )}
+
           <div className="stems-list">
             {Object.entries(job.stems).map(([name, stemUrl]) => {
-              const meta = STEM_META[name] || { label: name, color: "#6366f1" };
+              const meta = STEM_META[name] || { label: name, color: "#f59e0b" };
+              const isDimmed = muted[name] || (anySolo && !soloed[name]);
+              const pct = Math.round(volumes[name] * 100);
+
               return (
-                <div className="stem-row" key={name}>
+                <div
+                  className={`stem-row ${isDimmed ? "is-dimmed" : ""}`}
+                  key={name}
+                  style={{ "--stem-color": meta.color }}
+                >
                   <div className="stem-label">
-                    <span
-                      className="stem-dot"
-                      style={{ backgroundColor: meta.color }}
-                    />
+                    <span className="stem-led" aria-hidden="true" />
                     {meta.label}
                   </div>
 
@@ -355,7 +417,8 @@ export default function App() {
                       onClick={() =>
                         setMuted((prev) => ({ ...prev, [name]: !prev[name] }))
                       }
-                      title="Mute"
+                      aria-pressed={muted[name]}
+                      title="Mute channel"
                     >
                       M
                     </button>
@@ -365,7 +428,8 @@ export default function App() {
                       onClick={() =>
                         setSoloed((prev) => ({ ...prev, [name]: !prev[name] }))
                       }
-                      title="Solo"
+                      aria-pressed={soloed[name]}
+                      title="Solo channel"
                     >
                       S
                     </button>
@@ -373,7 +437,9 @@ export default function App() {
 
                   <input
                     type="range"
-                    className="volume-slider"
+                    aria-label={`${meta.label} volume`}
+                    aria-valuetext={`${pct}%`}
+                    className="studio-slider"
                     min={0}
                     max={1}
                     step={0.01}
@@ -384,21 +450,28 @@ export default function App() {
                         [name]: parseFloat(e.target.value),
                       }))
                     }
+                    style={{
+                      "--attr-min": 0,
+                      "--attr-max": 1,
+                      "--control-value": volumes[name],
+                    }}
                   />
+
+                  <span className="vol-readout">{pct}%</span>
 
                   <a
                     className="download-link"
                     href={`${stemUrl}?download=1`}
                     download={`${name}.wav`}
                   >
-                    Download
+                    WAV
                   </a>
                 </div>
               );
             })}
           </div>
-        </div>
+        </section>
       )}
-    </div>
+    </main>
   );
 }
