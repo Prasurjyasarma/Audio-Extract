@@ -1,0 +1,71 @@
+INFO:     Started server process [9732]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50055 - "POST /api/separate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50061 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50067 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50072 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50076 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50079 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50083 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50087 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50094 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50097 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50102 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50111 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50116 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50123 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50132 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50137 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50140 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50143 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50148 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50151 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50154 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50157 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50160 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50163 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50166 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50169 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50172 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50175 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50180 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50184 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50187 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50190 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50193 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50197 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50200 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50203 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50206 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50209 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50212 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50215 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50218 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50221 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50224 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50227 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50230 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50233 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50236 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50239 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50242 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50245 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50248 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50251 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50254 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50257 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50260 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50263 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50266 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50269 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50272 - "GET /api/jobs/47fa14c828c7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50282 - "GET /api/jobs/47fa14c828c7/stems/drums HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50281 - "GET /api/jobs/47fa14c828c7/stems/vocals HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50283 - "GET /api/jobs/47fa14c828c7/stems/bass HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50284 - "GET /api/jobs/47fa14c828c7/stems/other HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [9732]
