@@ -405,6 +405,28 @@
     padding: 8px 16px;
   }
 
+  .seek-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .loop-region {
+    position: absolute;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--accent) 70%, transparent);
+    box-shadow: 0 0 8px color-mix(in oklab, var(--accent) 55%, transparent);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .seek-wrap .studio-slider {
+    position: relative;
+    z-index: 1;
+  }
+
   .time-display {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
@@ -412,6 +434,65 @@
     color: var(--text-muted);
     min-width: 96px;
     text-align: right;
+  }
+
+  /* A-B Loop Bar */
+  .loop-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface-inset);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 18px;
+  }
+
+  .loop-toggle {
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .loop-toggle.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
+  .loop-point {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ctrl-btn.loop-set-btn,
+  .ctrl-btn.loop-reset-btn {
+    width: auto;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+
+  .ctrl-btn.loop-reset-btn {
+    margin-left: auto;
+  }
+
+  .loop-time {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    min-width: 40px;
   }
 
   /* Video Stage */

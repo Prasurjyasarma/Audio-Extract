@@ -3,7 +3,8 @@
 > vite
 
 
-  VITE v6.4.6  ready in 61 ms
+  VITE v6.4.6  ready in 76 ms
 
   ➜  Local:   http://localhost:5173/
   ➜  Network: use --host to expose
+3:13:46 PM [vite] (client) hmr update /src/index.css

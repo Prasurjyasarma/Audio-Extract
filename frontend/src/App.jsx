@@ -42,6 +42,9 @@ export default function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [loopEnabled, setLoopEnabled] = useState(false);
+  const [loopStart, setLoopStart] = useState(0);
+  const [loopEnd, setLoopEnd] = useState(0);
 
   const [volumes, setVolumes] = useState({
     vocals: 1,
@@ -71,6 +74,15 @@ export default function App() {
   const offsetRef = useRef(0);
   const rafRef = useRef(null);
   const iframeRef = useRef(null);
+  const loopEnabledRef = useRef(false);
+  const loopStartRef = useRef(0);
+  const loopEndRef = useRef(0);
+
+  useEffect(() => {
+    loopEnabledRef.current = loopEnabled;
+    loopStartRef.current = loopStart;
+    loopEndRef.current = loopEnd;
+  }, [loopEnabled, loopStart, loopEnd]);
 
   function sendYtCommand(func, args = []) {
     iframeRef.current?.contentWindow?.postMessage(
@@ -138,6 +150,9 @@ export default function App() {
         buffersRef.current = loaded;
         setDuration(maxDur);
         setCurrentTime(0);
+        setLoopStart(0);
+        setLoopEnd(maxDur);
+        setLoopEnabled(false);
         offsetRef.current = 0;
         setAudioReady(true);
         setLoadingAudio(false);
@@ -224,6 +239,14 @@ export default function App() {
 
     const tick = () => {
       const elapsed = ctx.currentTime - startTimeRef.current;
+      if (
+        loopEnabledRef.current &&
+        loopEndRef.current > loopStartRef.current &&
+        elapsed >= loopEndRef.current
+      ) {
+        startPlayback(loopStartRef.current);
+        return;
+      }
       if (elapsed >= duration) {
         offsetRef.current = 0;
         setCurrentTime(0);
@@ -379,26 +402,93 @@ export default function App() {
             >
               {isPlaying ? "Pause" : "Play"}
             </button>
-            <input
-              type="range"
-              aria-label="Track seek"
-              aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
-              className="studio-slider"
-              min={0}
-              max={duration || 1}
-              step={0.05}
-              value={currentTime}
-              onChange={handleSeek}
-              disabled={!audioReady}
-              style={{
-                "--attr-min": 0,
-                "--attr-max": duration || 1,
-                "--control-value": currentTime,
-              }}
-            />
+            <div className="seek-wrap">
+              {loopEnabled && duration > 0 && (
+                <div
+                  className="loop-region"
+                  aria-hidden="true"
+                  style={{
+                    left: `${(loopStart / duration) * 100}%`,
+                    width: `${Math.max(0, ((loopEnd - loopStart) / duration) * 100)}%`,
+                  }}
+                />
+              )}
+              <input
+                type="range"
+                aria-label="Track seek"
+                aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+                className="studio-slider"
+                min={0}
+                max={duration || 1}
+                step={0.05}
+                value={currentTime}
+                onChange={handleSeek}
+                disabled={!audioReady}
+                style={{
+                  "--attr-min": 0,
+                  "--attr-max": duration || 1,
+                  "--control-value": currentTime,
+                }}
+              />
+            </div>
             <span className="time-display">
               {formatTime(currentTime)} / {formatTime(duration)}
             </span>
+          </div>
+
+          <div className="loop-bar">
+            <button
+              type="button"
+              className={`loop-toggle ${loopEnabled ? "active" : ""}`}
+              onClick={() => setLoopEnabled((prev) => !prev)}
+              disabled={!audioReady}
+              aria-pressed={loopEnabled}
+            >
+              Loop {loopEnabled ? "ON" : "OFF"}
+            </button>
+
+            <div className="loop-point">
+              <button
+                type="button"
+                className="ctrl-btn loop-set-btn"
+                onClick={() =>
+                  setLoopStart(Math.min(currentTime, Math.max(0, loopEnd - 0.5)))
+                }
+                disabled={!audioReady}
+                title="Set loop start (A) to current time"
+              >
+                Set A
+              </button>
+              <span className="loop-time">{formatTime(loopStart)}</span>
+            </div>
+
+            <div className="loop-point">
+              <button
+                type="button"
+                className="ctrl-btn loop-set-btn"
+                onClick={() =>
+                  setLoopEnd(Math.max(currentTime, Math.min(duration, loopStart + 0.5)))
+                }
+                disabled={!audioReady}
+                title="Set loop end (B) to current time"
+              >
+                Set B
+              </button>
+              <span className="loop-time">{formatTime(loopEnd)}</span>
+            </div>
+
+            <button
+              type="button"
+              className="ctrl-btn loop-reset-btn"
+              onClick={() => {
+                setLoopStart(0);
+                setLoopEnd(duration);
+              }}
+              disabled={!audioReady}
+              title="Reset loop points"
+            >
+              Reset
+            </button>
           </div>
 
           {youtubeId && (
