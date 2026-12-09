@@ -88,44 +88,28 @@ def _run_separation(job_id: str, url: str) -> None:
         jobs[job_id]["duration"] = info.get("duration")
         _save_job(job_id)
 
-        video_path = job_dir / "video.mp4"
+        audio_template = str(job_dir / "input.%(ext)s")
         dl_cmd = [
             YT_DLP_BIN,
             "--no-playlist",
             "--concurrent-fragments",
             "4",
-            "-f",
-            "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
-            "--merge-output-format",
-            "mp4",
+            "-x",
+            "--audio-format",
+            "wav",
             "-o",
-            str(video_path),
+            audio_template,
             url,
         ]
         subprocess.run(dl_cmd, capture_output=True, text=True, check=True)
 
-        if not video_path.exists():
-            candidates = list(job_dir.glob("video.*"))
-            if not candidates:
-                raise RuntimeError("Video download failed: no output file found.")
-            video_path = candidates[0]
-
         input_wav = job_dir / "input.wav"
-        ffmpeg_cmd = [
-            "ffmpeg",
-            "-y",
-            "-i",
-            str(video_path),
-            "-vn",
-            "-acodec",
-            "pcm_s16le",
-            "-ar",
-            "44100",
-            "-ac",
-            "2",
-            str(input_wav),
-        ]
-        subprocess.run(ffmpeg_cmd, capture_output=True, text=True, check=True)
+        if not input_wav.exists():
+            # Fallback: find any input.* file
+            candidates = list(job_dir.glob("input.*"))
+            if not candidates:
+                raise RuntimeError("Audio download failed: no output file found.")
+            input_wav = candidates[0]
 
         # 2. Separate stems with Demucs (htdemucs -> 4 stems)
         jobs[job_id]["status"] = "separating"
@@ -171,7 +155,6 @@ def _run_separation(job_id: str, url: str) -> None:
         jobs[job_id]["status"] = "completed"
         jobs[job_id]["message"] = "Separation complete!"
         jobs[job_id]["stems"] = available_stems
-        jobs[job_id]["video"] = f"/api/jobs/{job_id}/video"
         _save_job(job_id)
 
     except subprocess.CalledProcessError as exc:
@@ -206,7 +189,6 @@ async def create_separation_job(
         "thumbnail": None,
         "duration": None,
         "stems": {},
-        "video": None,
         "error": None,
     }
     _save_job(job_id)
@@ -252,19 +234,3 @@ def get_stem_audio(
         media_type="audio/wav",
         headers=headers,
     )
-
-
-@app.get("/api/jobs/{job_id}/video")
-def get_job_video(job_id: str):
-    job_dir = JOBS_DIR / job_id
-    if not job_dir.exists():
-        raise HTTPException(status_code=404, detail="Job not found")
-
-    video_path = job_dir / "video.mp4"
-    if not video_path.exists():
-        matches = list(job_dir.glob("video.*"))
-        if not matches:
-            raise HTTPException(status_code=404, detail="Video not found")
-        video_path = matches[0]
-
-    return FileResponse(path=video_path, media_type="video/mp4")

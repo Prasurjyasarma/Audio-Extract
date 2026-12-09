@@ -14,6 +14,22 @@ function formatTime(sec) {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
+function extractYouTubeId(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    if (u.hostname === "youtu.be") {
+      return u.pathname.slice(1).split("/")[0] || null;
+    }
+    if (u.searchParams.has("v")) {
+      return u.searchParams.get("v");
+    }
+    const match = u.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/);
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const [url, setUrl] = useState("");
   const [job, setJob] = useState(null);
@@ -46,7 +62,7 @@ export default function App() {
     other: false,
   });
 
-  // Web Audio & Video refs
+  // Web Audio refs
   const ctxRef = useRef(null);
   const buffersRef = useRef({});
   const sourcesRef = useRef({});
@@ -54,7 +70,14 @@ export default function App() {
   const startTimeRef = useRef(0);
   const offsetRef = useRef(0);
   const rafRef = useRef(null);
-  const videoRef = useRef(null);
+  const iframeRef = useRef(null);
+
+  function sendYtCommand(func, args = []) {
+    iframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "command", func, args }),
+      "*"
+    );
+  }
 
   useEffect(() => {
     return () => {
@@ -135,6 +158,7 @@ export default function App() {
 
   useEffect(() => {
     const anySolo = Object.values(soloed).some(Boolean);
+  const youtubeId = job?.url ? extractYouTubeId(job.url) : null;
     Object.keys(gainsRef.current).forEach((name) => {
       const gainNode = gainsRef.current[name];
       if (!gainNode) return;
@@ -157,9 +181,7 @@ export default function App() {
     });
     sourcesRef.current = {};
     gainsRef.current = {};
-    if (videoRef.current) {
-      videoRef.current.pause();
-    }
+    sendYtCommand("pauseVideo");
     setIsPlaying(false);
   }
 
@@ -173,6 +195,7 @@ export default function App() {
     stopPlayback();
 
     const anySolo = Object.values(soloed).some(Boolean);
+  const youtubeId = job?.url ? extractYouTubeId(job.url) : null;
     const now = ctx.currentTime;
     startTimeRef.current = now - fromOffset;
     offsetRef.current = fromOffset;
@@ -193,10 +216,9 @@ export default function App() {
       gainsRef.current[name] = gain;
     });
 
-    if (videoRef.current) {
-      videoRef.current.currentTime = fromOffset;
-      videoRef.current.play().catch(() => {});
-    }
+    sendYtCommand("mute");
+    sendYtCommand("seekTo", [fromOffset, true]);
+    sendYtCommand("playVideo");
 
     setIsPlaying(true);
 
@@ -228,9 +250,7 @@ export default function App() {
     const newTime = parseFloat(e.target.value);
     offsetRef.current = newTime;
     setCurrentTime(newTime);
-    if (videoRef.current) {
-      videoRef.current.currentTime = newTime;
-    }
+    sendYtCommand("seekTo", [newTime, true]);
     if (isPlaying) {
       startPlayback(newTime);
     }
@@ -266,6 +286,7 @@ export default function App() {
   }
 
   const anySolo = Object.values(soloed).some(Boolean);
+  const youtubeId = job?.url ? extractYouTubeId(job.url) : null;
 
   return (
     <main className="app-shell">
@@ -380,15 +401,15 @@ export default function App() {
             </span>
           </div>
 
-          {job.video && (
+          {youtubeId && (
             <div className="video-stage">
-              <video
-                ref={videoRef}
+              <iframe
+                ref={iframeRef}
                 className="video-player"
-                src={job.video}
-                muted
-                playsInline
-                preload="auto"
+                src={`https://www.youtube.com/embed/${youtubeId}?enablejsapi=1&mute=1&rel=0`}
+                title={job.title || "YouTube video"}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
               />
             </div>
           )}
